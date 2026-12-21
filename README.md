@@ -1,4 +1,4 @@
-# lua-doc-bot
+# doc-playforge-bot
 
 Mesin pencarian dokumentasi Play Forge Script API yang ringan, offline, dan ditulis dengan Lua murni.
 
@@ -19,7 +19,7 @@ Mesin pencarian dokumentasi Play Forge Script API yang ringan, offline, dan ditu
 ## Struktur
 
 ```text
-lua-doc-bot/
+doc-playforge-bot/
 ├── bot/
 │   ├── init.lua
 │   ├── parser.lua
@@ -59,8 +59,8 @@ Ketik `keluar`, `exit`, atau `quit` untuk berhenti.
 ```bash
 pkg update
 pkg install git lua54
-git clone https://github.com/ZevMercer/lua-doc-bot.git
-cd lua-doc-bot
+git clone https://github.com/ZevMercer/doc-playforge-bot.git
+cd doc-playforge-bot
 lua5.4 tests/eval.lua
 lua5.4 tests/cli_chat.lua
 ```
