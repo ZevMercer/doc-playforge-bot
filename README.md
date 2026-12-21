@@ -52,7 +52,26 @@ lua tests/eval.lua
 lua5.4 tests/cli_chat.lua
 ```
 
-Ketik `keluar`, `exit`, atau `quit` untuk berhenti.
+Di dalam chat tersedia perintah:
+
+- `/help` — tampilkan bantuan
+- `/history` — lihat riwayat pertanyaan
+- `/save [file]` — simpan obrolan ke Markdown
+- `/export [file]` — ekspor obrolan ke `.md` atau `.txt`
+- `/color on|off` — nyalakan/matikan warna terminal
+- `/autosave on|off` — simpan otomatis saat keluar
+- `/clear` — bersihkan layar
+- `/reset` — hapus riwayat sesi ini
+- `/exit` — keluar
+
+Contoh:
+
+```text
+/save obrolan-saya.md
+/export hasil-chat.txt
+```
+
+Warna dapat dimatikan sejak awal dengan `lua5.4 tests/cli_chat.lua --no-color`.
 
 ## Test di Termux
 

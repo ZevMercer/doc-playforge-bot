@@ -1,3 +1,6 @@
 *.zip
 *.log
 .DS_Store
+doc-playforge-chat-*.md
+doc-playforge-export-*.md
+doc-playforge-export-*.txt
