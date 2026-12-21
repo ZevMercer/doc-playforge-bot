@@ -70,4 +70,10 @@ return {
   { query = "tombol serang animasi sekali ada suaranya", expect_id = "attack_pattern" },
   { query = "error attempt index nil value kenapa", expect_id = "nil_error_fix" },
   { query = "beda velocity impulse sama force apa", expect_id = "velocity_impulse_force_difference" },
+  { query = "kamera mengikuti player", expect_id = "camera_follow" },
+  { query = "cara menggunakan joystic", expect_id = "joystick_move" },
+  { query = "joystic", expect_id = "joystick_move" },
+  { query = "button jump", expect_id = "jump_impulse" },
+  { query = "kamu siapa", expect_id = "bot_identity" },
+  { query = "apa itu play forge", expect_id = "play_forge_overview" },
 }
