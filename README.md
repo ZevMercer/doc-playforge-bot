@@ -1,0 +1,95 @@
+# lua-doc-bot
+
+Mesin pencarian dokumentasi Play Forge Script API yang ringan, offline, dan ditulis dengan Lua murni.
+
+`lua-doc-bot` bukan model AI generatif. Bot ini mencari entri dokumentasi yang paling relevan memakai NLU Bahasa Indonesia, sinonim, toleransi typo, dan bobot TF-IDF, lalu mengembalikan jawaban yang sudah dikurasi. Dengan begitu bot tidak mengarang API yang tidak tersedia.
+
+## Fitur
+
+- Lua murni, kompatibel Lua 5.1/LuaJ dan Lua 5.4
+- Tanpa library eksternal
+- Dataset JSONL dan sinonim Bahasa Indonesia
+- Tokenisasi camelCase dan stemming Bahasa Indonesia sederhana
+- Levenshtein Distance untuk toleransi typo
+- TF-IDF dengan bobot pertanyaan, jawaban, dan nama API
+- Confidence gate untuk jawaban yakin, jawaban ragu, dan pertanyaan tidak ditemukan
+- Guard untuk pertanyaan di luar Play Forge Script API
+- Path fleksibel lewat `Bot.init(base_path)` agar mudah dipindah ke assets Android
+
+## Struktur
+
+```text
+lua-doc-bot/
+├── bot/
+│   ├── init.lua
+│   ├── parser.lua
+│   ├── nlu.lua
+│   └── engine.lua
+├── data/
+│   ├── dataset.jsonl
+│   └── synonyms.lua
+└── tests/
+    ├── test_cases.lua
+    ├── eval.lua
+    └── cli_chat.lua
+```
+
+## Menjalankan evaluasi
+
+```bash
+lua5.4 tests/eval.lua
+```
+
+Jika perintah `lua5.4` tidak tersedia, coba:
+
+```bash
+lua tests/eval.lua
+```
+
+## Chat di terminal
+
+```bash
+lua5.4 tests/cli_chat.lua
+```
+
+Ketik `keluar`, `exit`, atau `quit` untuk berhenti.
+
+## Test di Termux
+
+```bash
+pkg update
+pkg install git lua54
+git clone https://github.com/ZevMercer/lua-doc-bot.git
+cd lua-doc-bot
+lua5.4 tests/eval.lua
+lua5.4 tests/cli_chat.lua
+```
+
+Jika paket `lua54` tidak ditemukan di repository Termux yang dipakai, instal paket Lua yang tersedia lalu jalankan file test dengan perintah Lua tersebut.
+
+## Memakai sebagai library
+
+```lua
+package.path = "./?.lua;./?/init.lua;" .. package.path
+
+local Bot = require("bot")
+Bot.init(".")
+
+print(Bot.ask("gimana cara player lompat sekali?"))
+```
+
+Untuk Android, salin folder `bot/` dan `data/` ke assets atau direktori yang dapat dibaca aplikasi, lalu berikan path dasarnya ke `Bot.init(base_path)`.
+
+## Loop pengembangan
+
+Pengembangan bot memakai loop sederhana:
+
+1. Tambah atau perbaiki dataset dan sinonim.
+2. Jalankan `tests/eval.lua`.
+3. Periksa kasus yang gagal.
+4. Perbaiki dataset, sinonim, atau NLU.
+5. Ulangi sampai akurasi naik tanpa merusak kasus lama.
+
+## Status
+
+Dataset saat ini berisi 69 entri kurasi Play Forge Script API dan 70 kasus evaluasi.
