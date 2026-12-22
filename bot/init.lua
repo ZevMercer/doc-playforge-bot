@@ -88,6 +88,10 @@ local OUT_OF_SCOPE_TERMS = {
   resep = true,
   presiden = true,
   sepakbola = true,
+  bitcoin = true,
+  kripto = true,
+  crypto = true,
+  dongeng = true,
 }
 
 local function is_out_of_scope(query)
