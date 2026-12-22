@@ -32,6 +32,31 @@ local STOPWORDS = {
   pakai = true,
   memakai = true,
   menggunakan = true,
+  ini = true,
+  ada = true,
+  dan = true,
+  atau = true,
+  dengan = true,
+  pada = true,
+  juga = true,
+  jangan = true,
+  tanpa = true,
+  lebih = true,
+  hari = true,
+  sebelum = true,
+  sesudah = true,
+  ketika = true,
+  saat = true,
+  kalau = true,
+  jadi = true,
+  tapi = true,
+  karena = true,
+  tentang = true,
+  seperti = true,
+  hanya = true,
+  saja = true,
+  bisa = true,
+  belum = true,
 }
 
 local function add_weight(map, term, weight)
@@ -221,6 +246,8 @@ local GENERIC_TERMS = {
   scene = true,
   script = true,
   game = true,
+  musuh = true,
+  hero = true,
 }
 
 function NLU:process(query)

@@ -111,4 +111,4 @@ Pengembangan bot memakai loop sederhana:
 
 ## Status
 
-Dataset saat ini berisi 71 entri kurasi Play Forge Script API dan 76 kasus evaluasi.
+Dataset saat ini berisi 71 entri kurasi Play Forge Script API dan 95 kasus evaluasi.
