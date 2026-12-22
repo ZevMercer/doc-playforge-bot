@@ -4,63 +4,12 @@
 local NLU = {}
 NLU.__index = NLU
 
-local STOPWORDS = {
-  cara = true,
-  gimana = true,
-  bagaimana = true,
-  bikin = true,
-  buat = true,
-  fungsi = true,
-  untuk = true,
-  yang = true,
-  di = true,
-  ke = true,
-  dari = true,
-  apa = true,
-  itu = true,
-  dong = true,
-  aja = true,
-  pas = true,
-  biar = true,
-  ga = true,
-  nggak = true,
-  sama = true,
-  terus = true,
-  lagi = true,
-  udah = true,
-  sudah = true,
-  pakai = true,
-  memakai = true,
-  menggunakan = true,
-  ini = true,
-  ada = true,
-  dan = true,
-  atau = true,
-  dengan = true,
-  pada = true,
-  juga = true,
-  jangan = true,
-  tanpa = true,
-  lebih = true,
-  hari = true,
-  sebelum = true,
-  sesudah = true,
-  ketika = true,
-  saat = true,
-  kalau = true,
-  jadi = true,
-  tapi = true,
-  karena = true,
-  tentang = true,
-  seperti = true,
-  hanya = true,
-  saja = true,
-  bisa = true,
-  belum = true,
-}
+local function language_stopwords(language)
+  return (language and language.stopwords) or {}
+end
 
-local function add_weight(map, term, weight)
-  if term == nil or term == "" or STOPWORDS[term] then
+local function add_weight(map, term, weight, stopwords)
+  if term == nil or term == "" or (stopwords and stopwords[term]) then
     return
   end
   if map[term] == nil or weight > map[term] then
@@ -100,7 +49,37 @@ local function stem_indonesian(token)
   return token
 end
 
-function NLU.tokenize(text)
+local function stem_english(token)
+  if #token < 5 or string.find(token, "[:_]") then
+    return token
+  end
+  local stem = token
+  stem = string.gsub(stem, "'s$", "")
+  if string.sub(stem, -3) == "ies" and #stem > 4 then
+    stem = string.sub(stem, 1, -4) .. "y"
+  elseif string.sub(stem, -3) == "ing" and #stem > 6 then
+    stem = string.sub(stem, 1, -4)
+  elseif string.sub(stem, -2) == "ed" and #stem > 5 then
+    stem = string.sub(stem, 1, -3)
+  elseif string.sub(stem, -2) == "es" and #stem > 5 then
+    stem = string.sub(stem, 1, -3)
+  elseif string.sub(stem, -1) == "s" and #stem > 4 then
+    stem = string.sub(stem, 1, -2)
+  end
+  if #stem >= 4 then return stem end
+  return token
+end
+
+local function stem_token(token, language)
+  if language and language.stem == "en" then
+    return stem_english(token)
+  elseif language and language.stem == "id" then
+    return stem_indonesian(token)
+  end
+  return token
+end
+
+function NLU:tokenize(text)
   local raw = tostring(text or "")
   local joined_camel = {}
   for word in string.gmatch(raw, "[%a_][%w_:]*") do
@@ -119,12 +98,14 @@ function NLU.tokenize(text)
   -- seperti pf.object, self:isgrounded, dan apply_impulse.
   normalized = string.gsub(normalized, "[^%w_:]", " ")
 
+  local language = self and self.language or nil
+  local stopwords = language_stopwords(language)
   local tokens = {}
   local seen = {}
   local function push(token)
     token = string.gsub(token, "^:+", "")
     token = string.gsub(token, ":+$", "")
-    if token ~= "" and not STOPWORDS[token] and not seen[token] then
+    if token ~= "" and not stopwords[token] and not seen[token] then
       seen[token] = true
       tokens[#tokens + 1] = token
     end
@@ -132,13 +113,13 @@ function NLU.tokenize(text)
 
   for token in string.gmatch(normalized, "%S+") do
     push(token)
-    push(stem_indonesian(token))
+    push(stem_token(token, language))
 
     -- Tambahkan bagian nama API: self:isgrounded -> self, isgrounded.
     for part in string.gmatch(token, "[^:_]+") do
       if part ~= token then
         push(part)
-        push(stem_indonesian(part))
+        push(stem_token(part, language))
       end
     end
   end
@@ -181,9 +162,10 @@ function NLU.levenshtein(a, b)
   return previous[len_b]
 end
 
-function NLU.new(synonyms)
+function NLU.new(synonyms, language)
   local self = setmetatable({}, NLU)
   self.synonyms = synonyms or {}
+  self.language = language or {}
   self.vocab = {}
   self.vocab_list = {}
 
@@ -200,7 +182,7 @@ end
 
 function NLU:add_vocab(term)
   term = string.lower(tostring(term or ""))
-  if term ~= "" and not STOPWORDS[term] and not self.vocab[term] then
+  if term ~= "" and not language_stopwords(self.language)[term] and not self.vocab[term] then
     self.vocab[term] = true
     self.vocab_list[#self.vocab_list + 1] = term
   end
@@ -240,28 +222,19 @@ function NLU:correct_typo(token)
   return token
 end
 
-local GENERIC_TERMS = {
-  player = true,
-  object = true,
-  scene = true,
-  script = true,
-  game = true,
-  musuh = true,
-  hero = true,
-}
 
 function NLU:process(query)
   local weighted = {}
-  local tokens = NLU.tokenize(query)
+  local tokens = self:tokenize(query)
 
   for _, raw_token in ipairs(tokens) do
     local token = self:correct_typo(raw_token)
-    add_weight(weighted, token, GENERIC_TERMS[token] and 0.35 or 1.0)
+    add_weight(weighted, token, (self.language.generic_terms and self.language.generic_terms[token]) and 0.35 or 1.0, language_stopwords(self.language))
 
     local expansions = self.synonyms[token]
     if expansions ~= nil then
       for _, expansion in ipairs(expansions) do
-        add_weight(weighted, expansion, 0.75)
+        add_weight(weighted, expansion, 0.75, language_stopwords(self.language))
       end
     end
 
@@ -270,10 +243,10 @@ function NLU:process(query)
     for word, values in pairs(self.synonyms) do
       for _, value in ipairs(values) do
         if value == token then
-          add_weight(weighted, word, 0.75)
+          add_weight(weighted, word, 0.75, language_stopwords(self.language))
           for _, sibling in ipairs(values) do
             if sibling ~= token then
-              add_weight(weighted, sibling, 0.75)
+              add_weight(weighted, sibling, 0.75, language_stopwords(self.language))
             end
           end
           break
