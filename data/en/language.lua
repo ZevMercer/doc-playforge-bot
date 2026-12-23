@@ -25,7 +25,7 @@ return {
   out_of_scope_terms = {
     python = true, javascript = true, typescript = true, html = true,
     css = true, kotlin = true, java = true, unity = true, godot = true,
-    recipe = true, president = true, football = true, soccer = true,
+    recipe = true, cook = true, cooking = true, food = true, president = true, football = true, soccer = true,
     bitcoin = true, crypto = true, story = true, fairytale = true,
   },
   messages = {
