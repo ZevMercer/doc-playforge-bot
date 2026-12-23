@@ -42,8 +42,8 @@ function Engine:train(dataset_list, vocab_list)
   local document_frequency = {}
 
   for index, item in ipairs(self.dataset) do
-    local question_tokens = self.nlu.tokenize(item.question)
-    local answer_tokens = self.nlu.tokenize(item.answer)
+    local question_tokens = self.nlu:tokenize(item.question)
+    local answer_tokens = self.nlu:tokenize(item.answer)
     local question_counts = count_tokens(question_tokens)
     local answer_counts = count_tokens(answer_tokens)
 

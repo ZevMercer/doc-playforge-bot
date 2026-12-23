@@ -1,28 +1,41 @@
 -- Chat interaktif doc-playforge-bot untuk terminal dan Termux.
 -- Jalankan dari root project: lua5.4 tests/cli_chat.lua
--- Opsi: --color, --no-color, --autosave, --help
+-- Opsi: --lang id|en, --color, --no-color, --autosave, --help
 
 package.path = "./?.lua;./?/init.lua;" .. package.path
 
 local Bot = require("bot")
-Bot.init(".")
-
+local locale = "id"
 local use_color = os.getenv("NO_COLOR") == nil and os.getenv("TERM") ~= "dumb"
 local autosave = false
 
-for _, option in ipairs(arg or {}) do
-  if option == "--color" then
+local arg_index = 1
+while arg_index <= #(arg or {}) do
+  local option = arg[arg_index]
+  if option == "--lang" or option == "--locale" then
+    locale = string.lower(arg[arg_index + 1] or "id")
+    arg_index = arg_index + 1
+  elseif string.match(option, "^--lang=") then
+    locale = string.lower(string.sub(option, 8))
+  elseif option == "--color" then
     use_color = true
   elseif option == "--no-color" then
     use_color = false
   elseif option == "--autosave" then
     autosave = true
   elseif option == "--help" or option == "-h" then
-    print("Penggunaan: lua5.4 tests/cli_chat.lua [--color|--no-color] [--autosave]")
-    print("Di dalam chat, ketik /help untuk melihat perintah.")
+    print("Penggunaan: lua5.4 tests/cli_chat.lua [--lang id|en] [--color|--no-color] [--autosave]")
+    print("Di dalam chat, ketik /help untuk melihat perintah, /lang id|en untuk ganti bahasa.")
     os.exit(0)
   end
+  arg_index = arg_index + 1
 end
+
+if locale ~= "id" and locale ~= "en" then
+  print("Locale tidak dikenal: " .. locale .. " (pakai id atau en)")
+  os.exit(2)
+end
+Bot.init(".", locale)
 
 local ESC = string.char(27)
 local COLORS = {
@@ -54,8 +67,10 @@ local function print_banner()
   print(paint("╭" .. line .. "╮", "teal"))
   print(paint("│", "teal") .. paint("  doc-playforge-bot", "bold") ..
     paint("  •  Play Forge Script API offline", "dim") .. paint("      │", "teal"))
-  print(paint("│", "teal") .. "  Tanya bebas Bahasa Indonesia, gaul, atau typo." ..
-    paint("     │", "teal"))
+  local tagline = Bot.locale() == "en"
+    and "  Ask in English, slang, or with typos. /lang id for Indonesian."
+    or "  Tanya bebas Bahasa Indonesia, gaul, atau typo. /lang en untuk English."
+  print(paint("│", "teal") .. tagline .. paint(" │", "teal"))
   print(paint("│", "teal") .. paint("  Ketik /help untuk perintah, /exit untuk keluar.", "dim") ..
     paint("   │", "teal"))
   print(paint("╰" .. line .. "╯", "teal"))
@@ -65,6 +80,7 @@ end
 local function print_help()
   print(paint("Perintah chat:", "bold"))
   print("  " .. paint("/help", "cyan") .. "                 tampilkan bantuan")
+  print("  " .. paint("/lang id|en", "cyan") .. "           ganti bahasa / switch language")
   print("  " .. paint("/history", "cyan") .. "              lihat riwayat pertanyaan")
   print("  " .. paint("/save [file]", "cyan") .. "          simpan obrolan ke Markdown")
   print("  " .. paint("/export [file]", "cyan") .. "        ekspor obrolan (.md atau .txt)")
@@ -86,13 +102,13 @@ local function format_answer(answer)
       print(paint(line, "dim"))
     elseif in_code then
       print(paint(line, "green"))
-    elseif string.match(line, "^Topik terkait:") then
+    elseif string.match(line, "^Topik terkait:") or string.match(line, "^Related topics:") then
       print(paint(line, "yellow"))
     elseif string.match(line, "^%- ") then
       print(paint("•", "cyan") .. string.sub(line, 2))
-    elseif string.match(line, "^Mungkin maksud Anda") then
+    elseif string.match(line, "^Mungkin maksud Anda") or string.match(line, "^Did you mean") then
       print(paint(line, "yellow"))
-    elseif string.match(line, "^Maaf,") then
+    elseif string.match(line, "^Maaf,") or string.match(line, "^Sorry,") then
       print(paint(line, "red"))
     else
       print(line)
@@ -179,6 +195,18 @@ local function handle_command(input)
 
   if command == "help" or command == "bantuan" then
     print_help()
+  elseif command == "lang" or command == "language" or command == "bahasa" then
+    local next_locale = string.lower(rest)
+    if next_locale == "id" or next_locale == "en" then
+      Bot.set_locale(next_locale)
+      if next_locale == "en" then
+        print(paint("✓ Language switched to English (global).", "green"))
+      else
+        print(paint("✓ Bahasa diganti ke Bahasa Indonesia.", "green"))
+      end
+    else
+      print("Penggunaan: /lang id atau /lang en (sekarang: " .. Bot.locale() .. ")")
+    end
   elseif command == "history" or command == "riwayat" then
     print_history()
   elseif command == "save" or command == "simpan" then
