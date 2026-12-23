@@ -85,4 +85,18 @@ return {
   { query = "pf.after delay callback", expect_id = "timer_after" },
   { query = "onCollisionEnd contact released", expect_id = "collision_end" },
   { query = "setBarValue health from 0 to 1", expect_id = "bar_value" },
+  -- Blind test EN pertama (2026-12-23): slang global yang awalnya gagal.
+  { query = "my character keeps sliding like ice, how stop faster", expect_id = "damping" },
+  { query = "save my coins so they dont reset", expect_id = "save_load" },
+  { query = "enemy hp bar shrink when hit", expect_id = "bar_value" },
+  { query = "make monster walk back n forth", expect_id = "patrol" },
+  { query = "zombie chase me pls", expect_id = "enemy_chase" },
+  { query = "timer count down 3 2 1 go", expect_id = "countdown" },
+  { query = "rotate sword 45 deg", expect_id = "rotation_radian" },
+  { query = "push box with continous force", expect_id = "apply_force" },
+  { query = "kick ball one time impulse", expect_id = "apply_impulse" },
+  { query = "play coin sfx and bgm", expect_id = "audio_sound_music" },
+  { query = "walk anim loop pls", expect_id = "animation_play" },
+  { query = "anim finished go idle", expect_id = "animation_finished_callback" },
+  { query = "hud stays fixed camera moving", expect_id = "ui_screen_space" },
 }
