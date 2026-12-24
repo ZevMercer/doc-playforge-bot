@@ -99,4 +99,17 @@ return {
   { query = "walk anim loop pls", expect_id = "animation_play" },
   { query = "anim finished go idle", expect_id = "animation_finished_callback" },
   { query = "hud stays fixed camera moving", expect_id = "ui_screen_space" },
+  -- Blind test EN kedua (2026-12-23): slang global yang awalnya gagal.
+  { query = "erase this enemy pls", expect_id = "destroy" },
+  { query = "virtual stick movement help", expect_id = "joystick_move" },
+  { query = "camera should track my hero", expect_id = "camera_follow" },
+  { query = "earthquake screen effect", expect_id = "camera_shake" },
+  { query = "keep my progress after closing game", expect_id = "save_load" },
+  { query = "guard walks left right repeatedly", expect_id = "patrol" },
+  { query = "what is weather tomorrow", expect_id = "out_of_scope" },
+  { query = "turn hero around facing left", expect_id = "scale_flip" },
+  { query = "make door disappear", expect_id = "visible" },
+  { query = "wind pushes crate constantly", expect_id = "apply_force" },
+  { query = "go stage 2 scene", expect_id = "scene_flow" },
+  { query = "attack anim done back to idle", expect_id = "animation_finished_callback" },
 }
