@@ -31,6 +31,13 @@ for _, suite in ipairs(suites) do
       local actual_id = best and best.id or "(no result)"
       local score = best and best.score or 0
       local ok = actual_id == test_case.expect_id
+      if test_case.expect_id == "out_of_scope" then
+        local answer = Bot.ask(test_case.query)
+        ok = answer:find("Play Forge Script API", 1, true) ~= nil
+          and (answer:find("only help", 1, true) ~= nil
+            or answer:find("hanya membantu", 1, true) ~= nil)
+        actual_id = ok and "out_of_scope" or actual_id
+      end
       if ok then passed = passed + 1 end
       print(string.format(
         "[%s] #%d query=%q expect=%s actual=%s score=%.2f",
